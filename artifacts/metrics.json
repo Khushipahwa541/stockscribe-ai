@@ -1,0 +1,351 @@
+{
+  "model": "RBF SVM",
+  "version": "1.0.0",
+  "dataset": "UCI optical recognition of handwritten digits (scikit-learn load_digits)",
+  "source": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html",
+  "seed": 42,
+  "split": {
+    "train": 1078,
+    "validation": 269,
+    "calibration": 180,
+    "test": 270
+  },
+  "augmented_training_samples": 6468,
+  "comparison": [
+    {
+      "model": "Majority baseline",
+      "validation_accuracy": 0.1004,
+      "validation_macro_f1": 0.0182,
+      "fit_seconds": 0.003
+    },
+    {
+      "model": "Logistic regression",
+      "validation_accuracy": 0.9498,
+      "validation_macro_f1": 0.95,
+      "fit_seconds": 0.213
+    },
+    {
+      "model": "RBF SVM",
+      "validation_accuracy": 0.9888,
+      "validation_macro_f1": 0.9886,
+      "fit_seconds": 0.16
+    }
+  ],
+  "threshold": 0.7,
+  "threshold_selection": [
+    {
+      "threshold": 0.7,
+      "coverage": 0.9907,
+      "accuracy": 0.9981
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 0.9907,
+      "accuracy": 0.9981
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.987,
+      "accuracy": 0.9981
+    },
+    {
+      "threshold": 0.85,
+      "coverage": 0.9537,
+      "accuracy": 0.9981
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.9167,
+      "accuracy": 1.0
+    },
+    {
+      "threshold": 0.92,
+      "coverage": 0.9,
+      "accuracy": 1.0
+    },
+    {
+      "threshold": 0.95,
+      "coverage": 0.8407,
+      "accuracy": 1.0
+    },
+    {
+      "threshold": 0.97,
+      "coverage": 0.7241,
+      "accuracy": 1.0
+    }
+  ],
+  "clean_test": {
+    "accuracy": 0.9703703703703703,
+    "macro_f1": 0.9703108979193024,
+    "log_loss": 0.12087297542132741,
+    "coverage": 0.9592592592592593,
+    "accepted_accuracy": 0.9845559845559846,
+    "confusion_matrix": [
+      [
+        25,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        28,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        26,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        27,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        27,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        27,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        27,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        25,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        24,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        26
+      ]
+    ],
+    "samples": 270
+  },
+  "stress_test": {
+    "accuracy": 0.9629629629629629,
+    "macro_f1": 0.9629760228897413,
+    "log_loss": 0.1477128780536918,
+    "coverage": 0.9493827160493827,
+    "accepted_accuracy": 0.9791937581274383,
+    "confusion_matrix": [
+      [
+        74,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        83,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        77,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        80,
+        0,
+        1,
+        0,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        81,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        78,
+        0,
+        0,
+        0,
+        5
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        79,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        77,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        3,
+        0,
+        0,
+        0,
+        0,
+        1,
+        72,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        79
+      ]
+    ],
+    "samples": 810
+  },
+  "simulated_sheets": {
+    "sheets": 60,
+    "rows": 180,
+    "exact_row_accuracy": 0.8166666666666667,
+    "review_rate": 0.2222222222222222,
+    "unflagged_rows": 140,
+    "unflagged_exact_accuracy": 0.8928571428571429
+  },
+  "limitations": [
+    "Real data are isolated low-resolution handwritten digits, not actual warehouse scans.",
+    "Stress images and sheets are simulated from the held-out samples. Repeated digit samples are not independent.",
+    "Threshold is a review heuristic, not a guarantee. All rows require explicit human confirmation.",
+    "Only the fixed, aligned template and Arabic numerals 0\u20139 are supported."
+  ]
+}

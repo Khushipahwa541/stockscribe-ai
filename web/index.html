@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StockScribe AI | Inventory intake</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div class="mark">S<span></span></div><div><strong>StockScribe<span class="ai"> AI</span></strong><small>Inventory intelligence</small></div></div>
+  <div class="navigation-label">WORKSPACE</div>
+  <nav>
+    <button class="nav active" data-view="capture"><span class="navicon">▧</span> Scan &amp; capture</button>
+    <button class="nav" data-view="review"><span class="navicon">◎</span> Review queue <span class="count" id="queueCount">0</span></button>
+    <button class="nav" data-view="history"><span class="navicon">▤</span> Inventory records</button>
+    <button class="nav" data-view="lab"><span class="navicon">⌁</span> Model evaluation</button>
+  </nav>
+  <div class="side-bottom"><div class="connection"><i></i><div><b id="serverStatus">Connecting</b><small>Local ML inference</small></div></div><div class="sidebar-note">Human-reviewed workflow<br>Version 1.0 · No cloud API</div></div>
+</aside>
+<main>
+  <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Scan &amp; capture</b></div><div class="header-right"><span class="live-dot"></span><span id="modelName">Model loading</span><a href="/docs" target="_blank" rel="noopener">API docs ↗</a></div></header>
+  <section class="page" id="capture">
+    <div class="page-heading"><div><div class="eyebrow">INTAKE WORKSPACE</div><h1>Turn handwriting into inventory.</h1><p>Capture counts, verify model predictions, and export clean records.</p></div><a class="button secondary" href="/api/template" download>↓ Download template</a></div>
+    <div class="metrics">
+      <article><label>Verified records</label><strong id="statRecords">—</strong><small>Confirmed inventory rows</small></article>
+      <article><label>Processed sheets</label><strong id="statSheets">—</strong><small>Completed review batches</small></article>
+      <article><label>Corrections made</label><strong id="statCorrected">—</strong><small>Human-in-the-loop edits</small></article>
+      <article class="accent"><label>Digit test accuracy</label><strong id="statAcc">—</strong><small>Held-out handwriting benchmark</small></article>
+    </div>
+    <div class="split">
+      <article class="panel capture-panel">
+        <div class="panelhead"><div><h2>New inventory sheet</h2><p>Use the fixed form or draw directly into seven digit cells.</p></div><span class="step">01 / 02</span></div>
+        <div class="tabs"><button class="tab active" data-mode="upload">Upload scan</button><button class="tab" data-mode="draw">Digital handwriting</button></div>
+        <div id="uploadMode">
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload template image">
+            <div class="upload-symbol">↑</div><b>Drop your inventory sheet here</b><span>PNG, JPEG or WebP · aligned template · max 9 MB</span><button id="browse" class="button secondary">Browse files</button><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          <div id="preview" class="preview" hidden><div class="preview-top"><span id="filename"></span><button id="removeFile" class="text-button">Remove</button></div><img id="previewImg" alt="Uploaded inventory sheet preview"></div>
+          <div class="actions"><button id="classify" class="button primary" disabled>Analyze sheet <span>→</span></button><button id="sample" class="button secondary">Try sample sheet</button></div>
+        </div>
+        <div id="drawMode" hidden>
+          <p class="draw-hint">Draw one numeral per box. Write leading zeros in the count. Click a cell, then clear it if needed.</p>
+          <div class="ink-grid" id="inkGrid"></div>
+          <div class="actions"><button id="recognizeDraw" class="button primary">Recognize drawing →</button><button id="clearCell" class="button secondary">Clear selected</button><button id="clearAll" class="text-button">Clear all</button></div>
+        </div>
+        <div class="message" id="captureMessage" role="status"></div>
+      </article>
+      <aside class="panel workflow"><div class="panelhead"><h2>How the model works</h2></div>
+        <div class="workflow-item"><span>01</span><div><b>Capture &amp; segment</b><p>Crop each digit cell from the aligned form and normalize contrast and size.</p></div></div>
+        <div class="workflow-item"><span>02</span><div><b>ML recognition</b><p>A trained RBF support vector machine scores ten possible digits.</p></div></div>
+        <div class="workflow-item"><span>03</span><div><b>Review &amp; correct</b><p>Confidence signals highlight uncertain or missing digits. Every row needs approval.</p></div></div>
+        <div class="workflow-item"><span>04</span><div><b>Export verified records</b><p>Store confirmed counts and correction history in SQLite; export CSV anytime.</p></div></div>
+        <div class="note"><strong>One template, clear boundaries.</strong><p>Arbitrary documents, cursive text and skewed photos are not supported. Crop and straighten to the template edges.</p></div>
+      </aside>
+    </div>
+  </section>
+  <section class="page" id="review" hidden>
+    <div class="page-heading"><div><div class="eyebrow">HUMAN IN THE LOOP</div><h1>Review extracted inventory.</h1><p>Compare digit predictions with the original sheet and correct before saving.</p></div><button id="backCapture" class="button secondary">← New capture</button></div>
+    <div id="emptyReview" class="panel empty"><h2>No pending review</h2><p>Analyze a sheet or digital handwriting to begin.</p><button class="button primary" data-go="capture">Capture a sheet</button></div>
+    <div id="reviewBody" hidden>
+      <div class="review-grid"><article class="panel"><div class="panelhead"><div><h2>Source sheet</h2><p id="sourceLabel"></p></div></div><div id="sourcePreview" class="source-preview"></div></article>
+      <article class="panel review-summary"><div class="panelhead"><div><h2>Prediction summary</h2><p>Lowest per-digit confidence within each row.</p></div></div><div class="summary-number"><strong id="reviewFlagged">—</strong><span>rows flagged for attention</span></div><div class="summary-number"><strong id="reviewConfidence">—</strong><span>mean row minimum confidence</span></div><p class="note">Confidence is not a guarantee of correct recognition. Inspect all seven digits in every row.</p></article></div>
+      <article class="panel review-table"><div class="panelhead"><div><h2>Verify each record</h2><p>Click a digit to see the model's top three alternatives. Edit SKU and count as necessary.</p></div><span class="step">02 / 02</span></div><div id="reviewRows"></div><label class="ack"><input type="checkbox" id="ack"> I compared all three records with the original sheet and confirm the corrected values.</label><div class="actions"><button id="confirm" class="button primary" disabled>Confirm &amp; save records →</button><button id="discard" class="button secondary">Discard draft</button></div><div id="reviewMessage" class="message" role="status"></div></article>
+    </div>
+  </section>
+  <section class="page" id="history" hidden>
+    <div class="page-heading"><div><div class="eyebrow">VERIFIED DATA</div><h1>Inventory records</h1><p>Confirmed counts and their original machine predictions.</p></div><a class="button primary" href="/api/export" download>↓ Export CSV</a></div>
+    <article class="panel"><div class="panelhead"><div><h2>Record history</h2><p>Showing the latest 300 verified rows; export includes all records.</p></div><span id="historyCount" class="step"></span></div><div class="table-wrap"><table><thead><tr><th>SKU</th><th>Quantity</th><th>Original reading</th><th>Confidence</th><th>Review outcome</th><th>Source</th><th>Verified at (UTC)</th></tr></thead><tbody id="historyRows"></tbody></table></div></article>
+  </section>
+  <section class="page" id="lab" hidden>
+    <div class="page-heading"><div><div class="eyebrow">MODEL CARD</div><h1>Model evaluation</h1><p>Actual training results, held-out benchmark performance and limitations.</p></div><a class="button secondary" href="/api/metrics" target="_blank" rel="noopener">Raw metrics ↗</a></div>
+    <div class="metrics" id="labMetrics"></div>
+    <div class="lab-grid"><article class="panel"><div class="panelhead"><div><h2>Validation model comparison</h2><p>Accuracy on clean and augmented validation digits.</p></div></div><div id="comparison"></div><p class="note" id="dataSplit"></p></article><article class="panel"><div class="panelhead"><div><h2>Clean test confusion matrix</h2><p>Actual labels on rows · predicted labels on columns.</p></div></div><div id="matrix" class="matrix"></div></article></div>
+    <div class="lab-grid"><article class="panel"><div class="panelhead"><div><h2>Simulated warehouse sheets</h2><p>60 sheets built using previously unseen handwriting images.</p></div></div><div id="sheetMetrics"></div><p class="note">These are simulated aligned forms, not independently collected warehouse scans. Rows reuse held-out digit examples.</p></article><article class="panel"><div class="panelhead"><div><h2>Scope &amp; limitations</h2><p>Where the current model should and should not be used.</p></div></div><ul id="limitations" class="limitations"></ul><a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html" target="_blank" rel="noopener">Dataset documentation ↗</a></article></div>
+  </section>
+  <footer>StockScribe AI <span>•</span> Local inventory digitization <span>•</span> Human confirmation required</footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
